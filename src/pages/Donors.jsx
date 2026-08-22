@@ -1,144 +1,163 @@
+import { useState } from 'react'
+import Select from '../components/common/Select'
+import Button from '../components/common/Button'
+import StatusBadge from '../components/common/StatusBadge'
+
+const donors = [
+  { id: 1, name: 'Rahim Ahmed', bloodGroup: 'O+', district: 'Sylhet', upazila: 'Sylhet Sadar' },
+  { id: 2, name: 'Jannatul Ferdous', bloodGroup: 'A+', district: 'Sylhet', upazila: 'Amberkhana' },
+  { id: 3, name: 'Tanvir Hasan', bloodGroup: 'B+', district: 'Sylhet', upazila: 'Zindabazar' },
+]
+
 function Donors() {
+  const [bloodGroup, setBloodGroup] = useState('')
+  const [district, setDistrict] = useState('')
+  const [upazila, setUpazila] = useState('')
+  const [results, setResults] = useState(donors)
+
+  const handleSearch = () => {
+    const filtered = donors.filter((donor) =>
+      (!bloodGroup || donor.bloodGroup === bloodGroup) &&
+      (!district || donor.district === district) &&
+      (!upazila || donor.upazila === upazila)
+    )
+
+    setResults(filtered)
+  }
+
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-12">
+    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
 
+        {/* Header */}
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-red-600">
+          <h1 className="text-3xl font-bold text-red-600 sm:text-4xl">
             Find Blood Donors 🩸
           </h1>
 
-          <p className="mt-3 text-lg text-slate-600">
+          <p className="mx-auto mt-3 max-w-2xl text-slate-600">
             Search for blood donors by blood group and location.
           </p>
         </div>
 
-        <div className="mx-auto mt-10 max-w-3xl rounded-2xl bg-white p-6 shadow-lg">
+        {/* Search */}
+        <div className="mx-auto mt-8 max-w-4xl rounded-2xl bg-white p-5 shadow-lg">
 
-          <h2 className="text-2xl font-bold text-slate-800">
+          <h2 className="text-xl font-bold text-slate-800">
             Search Donors
           </h2>
 
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
 
-            <div>
-              <label className="mb-2 block font-medium text-slate-700">
-                Blood Group
-              </label>
+            <Select
+              label="Blood Group"
+              value={bloodGroup}
+              onChange={(e) => setBloodGroup(e.target.value)}
+              placeholder="Select Blood Group"
+              options={[
+                { value: 'A+', label: 'A+' },
+                { value: 'A-', label: 'A-' },
+                { value: 'B+', label: 'B+' },
+                { value: 'B-', label: 'B-' },
+                { value: 'AB+', label: 'AB+' },
+                { value: 'AB-', label: 'AB-' },
+                { value: 'O+', label: 'O+' },
+                { value: 'O-', label: 'O-' },
+              ]}
+            />
 
-              <select className="w-full rounded-lg border border-slate-300 px-4 py-3">
-                <option>Select Blood Group</option>
-                <option>A+</option>
-                <option>A-</option>
-                <option>B+</option>
-                <option>B-</option>
-                <option>AB+</option>
-                <option>AB-</option>
-                <option>O+</option>
-                <option>O-</option>
-              </select>
-            </div>
+            <Select
+              label="District"
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              placeholder="Select District"
+              options={[
+                { value: 'Sylhet', label: 'Sylhet' },
+                { value: 'Dhaka', label: 'Dhaka' },
+                { value: 'Chattogram', label: 'Chattogram' },
+                { value: 'Moulvibazar', label: 'Moulvibazar' },
+                { value: 'Habiganj', label: 'Habiganj' },
+                { value: 'Sunamganj', label: 'Sunamganj' },
+              ]}
+            />
 
-            <div>
-              <label className="mb-2 block font-medium text-slate-700">
-                Location
-              </label>
-
-              <input
-                type="text"
-                placeholder="Enter location"
-                className="w-full rounded-lg border border-slate-300 px-4 py-3"
-              />
-            </div>
+            <input
+              value={upazila}
+              onChange={(e) => setUpazila(e.target.value)}
+              placeholder="Enter Upazila"
+              className="mt-7 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-red-500"
+            />
 
           </div>
 
-          <button className="mt-6 w-full rounded-lg bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700">
+          <Button
+            type="button"
+            onClick={handleSearch}
+            className="mt-6 w-full"
+          >
             Search Donors
-          </button>
+          </Button>
+
         </div>
 
-        <section className="mt-12">
+        {/* Results */}
+        <section className="mt-10">
 
-          <h2 className="text-2xl font-bold text-slate-800">
-            Available Donors
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-slate-800">
+              Available Donors
+            </h2>
 
-          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <p className="text-sm text-slate-500">
+              {results.length} donors available
+            </p>
+          </div>
 
-            <div className="rounded-xl bg-white p-6 shadow">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold">
-                  Rahim Ahmed
-                </h3>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-                <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
-                  O+
-                </span>
+            {results.map((donor) => (
+              <div
+                key={donor.id}
+                className="rounded-xl bg-white p-6 shadow-sm"
+              >
+
+                <div className="flex items-start justify-between">
+                  <h3 className="text-xl font-bold text-slate-800">
+                    {donor.name}
+                  </h3>
+
+                  <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
+                    {donor.bloodGroup}
+                  </span>
+                </div>
+
+                <p className="mt-4 text-slate-600">
+                  📍 {donor.district}, {donor.upazila}
+                </p>
+
+                <div className="mt-2">
+                  <StatusBadge status="available" />
+                </div>
+
+                <Button
+                  variant="secondary"
+                  type="button"
+                  className="mt-5 w-full"
+                >
+                  Contact Donor
+                </Button>
+
               </div>
-
-              <p className="mt-4 text-slate-600">
-                📍 Sylhet
-              </p>
-
-              <p className="mt-2 text-sm font-medium text-green-600">
-                ● Available
-              </p>
-
-              <button className="mt-5 w-full rounded-lg border border-red-600 py-2 text-red-600 hover:bg-red-50">
-                Contact Donor
-              </button>
-            </div>
-
-            <div className="rounded-xl bg-white p-6 shadow">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold">
-                  Jannatul Ferdous
-                </h3>
-
-                <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
-                  A+
-                </span>
-              </div>
-
-              <p className="mt-4 text-slate-600">
-                📍 Sylhet
-              </p>
-
-              <p className="mt-2 text-sm font-medium text-green-600">
-                ● Available
-              </p>
-
-              <button className="mt-5 w-full rounded-lg border border-red-600 py-2 text-red-600 hover:bg-red-50">
-                Contact Donor
-              </button>
-            </div>
-
-            <div className="rounded-xl bg-white p-6 shadow">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold">
-                  Tanvir Hasan
-                </h3>
-
-                <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
-                  B+
-                </span>
-              </div>
-
-              <p className="mt-4 text-slate-600">
-                📍 Sylhet
-              </p>
-
-              <p className="mt-2 text-sm font-medium text-green-600">
-                ● Available
-              </p>
-
-              <button className="mt-5 w-full rounded-lg border border-red-600 py-2 text-red-600 hover:bg-red-50">
-                Contact Donor
-              </button>
-            </div>
+            ))}
 
           </div>
+
+          {results.length === 0 && (
+            <p className="mt-8 text-center text-slate-500">
+              No donors found.
+            </p>
+          )}
+
         </section>
 
       </div>

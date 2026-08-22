@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 function Login() {
   const [email, setEmail] = useState('')
@@ -121,12 +122,12 @@ function Login() {
               Don't have an account?
             </p>
 
-            <a
-              href="/register"
+            <Link
+              to="/register"
               className="mt-1 inline-block font-semibold text-red-600 hover:text-red-700"
             >
               Create an Account
-            </a>
+            </Link>
 
           </div>
 

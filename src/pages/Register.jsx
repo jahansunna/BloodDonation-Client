@@ -1,0 +1,176 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import Input from '../components/common/Input'
+import Select from '../components/common/Select'
+import Button from '../components/common/Button'
+
+function Register() {
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [bloodGroup, setBloodGroup] = useState('')
+  const [location, setLocation] = useState('')
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+
+    if (password !== confirmPassword) {
+      alert('Passwords do not match!')
+      return
+    }
+
+    console.log('Registration:', {
+      name,
+      email,
+      password,
+      bloodGroup,
+      location,
+    })
+
+    alert('Registration successful!')
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 sm:py-12">
+
+      <div className="mx-auto w-full max-w-md">
+
+        {/* Header */}
+        <div className="mb-6 text-center">
+
+          <div className="text-5xl">
+            🩸
+          </div>
+
+          <h1 className="mt-3 text-3xl font-bold text-red-600">
+            BloodCare
+          </h1>
+
+          <p className="mt-2 text-slate-600">
+            Create your account
+          </p>
+
+        </div>
+
+        {/* Register Card */}
+        <div className="rounded-2xl bg-white p-5 shadow-lg sm:p-8">
+
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-5"
+          >
+
+            {/* Name */}
+            <Input
+              label="Full Name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter your full name"
+              required
+            />
+
+            {/* Email */}
+            <Input
+              label="Email Address"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              required
+            />
+
+            {/* Password */}
+            <Input
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Create a password"
+              required
+              minLength={6}
+            />
+
+            {/* Confirm Password */}
+            <Input
+              label="Confirm Password"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Confirm your password"
+              required
+              minLength={6}
+            />
+
+            {/* Blood Group */}
+            <Select
+              label="Blood Group"
+              value={bloodGroup}
+              onChange={(e) => setBloodGroup(e.target.value)}
+              placeholder="Select Blood Group"
+              options={[
+                { value: 'A+', label: 'A+' },
+                { value: 'A-', label: 'A-' },
+                { value: 'B+', label: 'B+' },
+                { value: 'B-', label: 'B-' },
+                { value: 'AB+', label: 'AB+' },
+                { value: 'AB-', label: 'AB-' },
+                { value: 'O+', label: 'O+' },
+                { value: 'O-', label: 'O-' },
+              ]}
+              required
+            />
+
+            {/* Location */}
+            <Select
+              label="Location"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="Select Location"
+              options={[
+                { value: 'Sylhet', label: 'Sylhet' },
+                { value: 'Dhaka', label: 'Dhaka' },
+                { value: 'Chattogram', label: 'Chattogram' },
+                { value: 'Moulvibazar', label: 'Moulvibazar' },
+                { value: 'Habiganj', label: 'Habiganj' },
+                { value: 'Sunamganj', label: 'Sunamganj' },
+              ]}
+              required
+            />
+
+            {/* Register Button */}
+            <Button
+              type="submit"
+              className="w-full"
+            >
+              Create Account
+            </Button>
+
+          </form>
+
+          {/* Login Link */}
+          <div className="mt-6 text-center">
+
+            <p className="text-sm text-slate-600">
+              Already have an account?
+            </p>
+
+            <Link
+              to="/login"
+              className="mt-1 inline-block font-semibold text-red-600 hover:text-red-700"
+            >
+              Login here
+            </Link>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  )
+}
+
+export default Register

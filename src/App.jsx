@@ -1,4 +1,3 @@
-
 import Navbar from './components/common/Navbar'
 import Footer from './components/common/Footer'
 import AppRoutes from './routes/Route'
@@ -7,9 +6,7 @@ function App() {
   return (
     <>
       <Navbar />
-
       <AppRoutes />
-
       <Footer />
     </>
   )

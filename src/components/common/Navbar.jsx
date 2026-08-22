@@ -40,6 +40,19 @@ function Navbar({ user, onLogout }) {
             Requests
           </NavLink>
 
+          {/* Profile */}
+          <NavLink to="/profile" className={linkClass}>
+            Profile
+          </NavLink>
+
+          {/* Dashboard */}
+          <NavLink
+            to="/dashboard/donor"
+            className={linkClass}
+          >
+            Dashboard
+          </NavLink>
+
         </div>
 
         {/* Desktop Login / Logout */}
@@ -81,6 +94,7 @@ function Navbar({ user, onLogout }) {
 
           <div className="flex flex-col gap-2">
 
+            {/* Home */}
             <NavLink
               to="/home"
               onClick={() => setMenuOpen(false)}
@@ -95,6 +109,7 @@ function Navbar({ user, onLogout }) {
               Home
             </NavLink>
 
+            {/* Donors */}
             <NavLink
               to="/donors"
               onClick={() => setMenuOpen(false)}
@@ -109,6 +124,7 @@ function Navbar({ user, onLogout }) {
               Donors
             </NavLink>
 
+            {/* Requests */}
             <NavLink
               to="/requests"
               onClick={() => setMenuOpen(false)}
@@ -121,6 +137,36 @@ function Navbar({ user, onLogout }) {
               }
             >
               Requests
+            </NavLink>
+
+            {/* Profile */}
+            <NavLink
+              to="/profile"
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `rounded-lg px-4 py-3 text-sm font-semibold ${
+                  isActive
+                    ? 'bg-red-50 text-red-600'
+                    : 'text-slate-600 hover:bg-red-50 hover:text-red-600'
+                }`
+              }
+            >
+              Profile
+            </NavLink>
+
+            {/* Dashboard */}
+            <NavLink
+              to="/dashboard/donor"
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `rounded-lg px-4 py-3 text-sm font-semibold ${
+                  isActive
+                    ? 'bg-red-50 text-red-600'
+                    : 'text-slate-600 hover:bg-red-50 hover:text-red-600'
+                }`
+              }
+            >
+              Dashboard
             </NavLink>
 
             {/* Mobile Login / Logout */}
