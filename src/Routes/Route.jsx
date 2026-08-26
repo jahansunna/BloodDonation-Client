@@ -7,6 +7,8 @@ import Login from '../pages/Login'
 import Register from '../pages/Register'
 import Profile from '../pages/Profile'
 
+import DashboardLayout from '../layouts/DashboardLayout'
+
 import Donor from '../pages/Dashboard/Donor'
 import Volunteer from '../pages/Dashboard/Volunteer'
 import Admin from '../pages/Dashboard/Admin'
@@ -14,6 +16,8 @@ import Admin from '../pages/Dashboard/Admin'
 function AppRoutes() {
   return (
     <Routes>
+
+      {/* ==================== PUBLIC PAGES ==================== */}
 
       <Route path="/" element={<Home />} />
       <Route path="/home" element={<Home />} />
@@ -24,13 +28,20 @@ function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      {/* Profile */}
       <Route path="/profile" element={<Profile />} />
 
-      {/* Dashboards */}
-      <Route path="/dashboard/donor" element={<Donor />} />
-      <Route path="/dashboard/volunteer" element={<Volunteer />} />
-      <Route path="/dashboard/admin" element={<Admin />} />
+
+      {/* ==================== DASHBOARD ==================== */}
+
+      <Route path="/dashboard" element={<DashboardLayout />}>
+
+        <Route path="donor" element={<Donor />} />
+
+        <Route path="volunteer" element={<Volunteer />} />
+
+        <Route path="admin" element={<Admin />} />
+
+      </Route>
 
     </Routes>
   )

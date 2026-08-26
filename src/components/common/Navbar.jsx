@@ -12,12 +12,22 @@ const linkClass = ({ isActive }) =>
 function Navbar({ user, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
+  // ==================== DASHBOARD PATH ====================
+
+  const dashboardPath =
+    user?.role === 'Admin'
+      ? '/dashboard/admin'
+      : user?.role === 'Volunteer'
+        ? '/dashboard/volunteer'
+        : '/dashboard/donor'
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-sm">
 
       <nav className="mx-auto flex min-h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:min-h-20 lg:px-8">
 
         {/* Logo */}
+
         <Link
           to="/home"
           className="text-xl font-extrabold tracking-tight text-red-600 sm:text-2xl"
@@ -25,29 +35,44 @@ function Navbar({ user, onLogout }) {
           BloodCare <span className="text-lg sm:text-xl">🩸</span>
         </Link>
 
-        {/* Desktop Navigation */}
+
+        {/* ==================== DESKTOP NAVIGATION ==================== */}
+
         <div className="hidden items-center gap-7 md:flex lg:gap-9">
 
-          <NavLink to="/home" className={linkClass}>
+          <NavLink
+            to="/home"
+            className={linkClass}
+          >
             Home
           </NavLink>
 
-          <NavLink to="/donors" className={linkClass}>
+          <NavLink
+            to="/donors"
+            className={linkClass}
+          >
             Donors
           </NavLink>
 
-          <NavLink to="/requests" className={linkClass}>
+          <NavLink
+            to="/requests"
+            className={linkClass}
+          >
             Requests
           </NavLink>
 
-          {/* Profile */}
-          <NavLink to="/profile" className={linkClass}>
+          <NavLink
+            to="/profile"
+            className={linkClass}
+          >
             Profile
           </NavLink>
 
+
           {/* Dashboard */}
+
           <NavLink
-            to="/dashboard/donor"
+            to={dashboardPath}
             className={linkClass}
           >
             Dashboard
@@ -55,10 +80,13 @@ function Navbar({ user, onLogout }) {
 
         </div>
 
-        {/* Desktop Login / Logout */}
+
+        {/* ==================== DESKTOP LOGIN / LOGOUT ==================== */}
+
         <div className="hidden md:block">
 
           {user ? (
+
             <Button
               variant="secondary"
               onClick={onLogout}
@@ -66,17 +94,24 @@ function Navbar({ user, onLogout }) {
             >
               Logout
             </Button>
+
           ) : (
+
             <Link to="/login">
+
               <Button className="px-4 py-2 text-sm sm:px-5">
                 Login
               </Button>
+
             </Link>
+
           )}
 
         </div>
 
-        {/* Mobile Menu Button */}
+
+        {/* ==================== MOBILE MENU BUTTON ==================== */}
+
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
@@ -88,13 +123,17 @@ function Navbar({ user, onLogout }) {
 
       </nav>
 
-      {/* Mobile Navigation */}
+
+      {/* ==================== MOBILE NAVIGATION ==================== */}
+
       {menuOpen && (
+
         <div className="border-t border-slate-200 bg-white px-4 py-4 shadow-md md:hidden">
 
           <div className="flex flex-col gap-2">
 
             {/* Home */}
+
             <NavLink
               to="/home"
               onClick={() => setMenuOpen(false)}
@@ -109,7 +148,9 @@ function Navbar({ user, onLogout }) {
               Home
             </NavLink>
 
+
             {/* Donors */}
+
             <NavLink
               to="/donors"
               onClick={() => setMenuOpen(false)}
@@ -124,7 +165,9 @@ function Navbar({ user, onLogout }) {
               Donors
             </NavLink>
 
+
             {/* Requests */}
+
             <NavLink
               to="/requests"
               onClick={() => setMenuOpen(false)}
@@ -139,7 +182,9 @@ function Navbar({ user, onLogout }) {
               Requests
             </NavLink>
 
+
             {/* Profile */}
+
             <NavLink
               to="/profile"
               onClick={() => setMenuOpen(false)}
@@ -154,9 +199,11 @@ function Navbar({ user, onLogout }) {
               Profile
             </NavLink>
 
-            {/* Dashboard */}
+
+            {/* ==================== DASHBOARD ==================== */}
+
             <NavLink
-              to="/dashboard/donor"
+              to={dashboardPath}
               onClick={() => setMenuOpen(false)}
               className={({ isActive }) =>
                 `rounded-lg px-4 py-3 text-sm font-semibold ${
@@ -169,8 +216,11 @@ function Navbar({ user, onLogout }) {
               Dashboard
             </NavLink>
 
-            {/* Mobile Login / Logout */}
+
+            {/* ==================== LOGIN / LOGOUT ==================== */}
+
             {user ? (
+
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -181,7 +231,9 @@ function Navbar({ user, onLogout }) {
               >
                 Logout
               </Button>
+
             ) : (
+
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
@@ -191,11 +243,13 @@ function Navbar({ user, onLogout }) {
                   Login
                 </Button>
               </Link>
+
             )}
 
           </div>
 
         </div>
+
       )}
 
     </header>

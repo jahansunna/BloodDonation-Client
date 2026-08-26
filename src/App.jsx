@@ -1,13 +1,50 @@
+import { useLocation } from 'react-router-dom'
 import Navbar from './components/common/Navbar'
 import Footer from './components/common/Footer'
 import AppRoutes from './routes/Route'
 
 function App() {
+  const location = useLocation()
+
+  // Login/Register page
+  const hideAuthLayout =
+    location.pathname === '/login' ||
+    location.pathname === '/register'
+
+  // Dashboard page
+  const isDashboard =
+    location.pathname.startsWith('/dashboard')
+
+  // Logged-in user
+  const token = localStorage.getItem('token')
+
+  const user = token
+    ? JSON.parse(localStorage.getItem('user') || 'null')
+    : null
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+
+    window.location.href = '/login'
+  }
+
   return (
     <>
-      <Navbar />
+      {/* Navbar */}
+      {!hideAuthLayout && !isDashboard && (
+        <Navbar
+          user={user}
+          onLogout={handleLogout}
+        />
+      )}
+
+      {/* Routes */}
       <AppRoutes />
-      <Footer />
+
+      {/* Footer */}
+      {!hideAuthLayout && !isDashboard && <Footer />}
     </>
   )
 }

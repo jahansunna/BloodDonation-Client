@@ -1,28 +1,88 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Select from '../components/common/Select'
 import Button from '../components/common/Button'
 import StatusBadge from '../components/common/StatusBadge'
-
-const donors = [
-  { id: 1, name: 'Rahim Ahmed', bloodGroup: 'O+', district: 'Sylhet', upazila: 'Sylhet Sadar' },
-  { id: 2, name: 'Jannatul Ferdous', bloodGroup: 'A+', district: 'Sylhet', upazila: 'Amberkhana' },
-  { id: 3, name: 'Tanvir Hasan', bloodGroup: 'B+', district: 'Sylhet', upazila: 'Zindabazar' },
-]
+import axios from 'axios'
 
 function Donors() {
   const [bloodGroup, setBloodGroup] = useState('')
   const [district, setDistrict] = useState('')
   const [upazila, setUpazila] = useState('')
-  const [results, setResults] = useState(donors)
 
-  const handleSearch = () => {
-    const filtered = donors.filter((donor) =>
-      (!bloodGroup || donor.bloodGroup === bloodGroup) &&
-      (!district || donor.district === district) &&
-      (!upazila || donor.upazila === upazila)
-    )
+  const [donors, setDonors] = useState([])
+  const [results, setResults] = useState([])
 
-    setResults(filtered)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  // ==================== GET DONORS ====================
+
+  useEffect(() => {
+    const fetchDonors = async () => {
+      try {
+        setLoading(true)
+        setError('')
+
+        const response = await axios.get(
+          'http://localhost:5000/api/donors'
+        )
+
+        setDonors(response.data.donors)
+        setResults(response.data.donors)
+      } catch (error) {
+        console.error('Donor fetch error:', error)
+
+        setError(
+          error.response?.data?.message ||
+            'Failed to load donors.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchDonors()
+  }, [])
+
+  // ==================== SEARCH ====================
+
+  const handleSearch = async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const response = await axios.get(
+        'http://localhost:5000/api/donors',
+        {
+          params: {
+            bloodGroup,
+            district,
+            upazila,
+          },
+        }
+      )
+
+      setResults(response.data.donors)
+    } catch (error) {
+      console.error('Donor search error:', error)
+
+      setError(
+        error.response?.data?.message ||
+          'Failed to search donors.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // ==================== RESET ====================
+
+  const handleReset = () => {
+    setBloodGroup('')
+    setDistrict('')
+    setUpazila('')
+
+    setResults(donors)
   }
 
   return (
@@ -30,7 +90,9 @@ function Donors() {
       <div className="mx-auto max-w-6xl">
 
         {/* Header */}
+
         <div className="text-center">
+
           <h1 className="text-3xl font-bold text-red-600 sm:text-4xl">
             Find Blood Donors 🩸
           </h1>
@@ -38,9 +100,11 @@ function Donors() {
           <p className="mx-auto mt-3 max-w-2xl text-slate-600">
             Search for blood donors by blood group and location.
           </p>
+
         </div>
 
         {/* Search */}
+
         <div className="mx-auto mt-8 max-w-4xl rounded-2xl bg-white p-5 shadow-lg">
 
           <h2 className="text-xl font-bold text-slate-800">
@@ -49,10 +113,14 @@ function Donors() {
 
           <div className="mt-6 grid gap-5 md:grid-cols-3">
 
+            {/* Blood Group */}
+
             <Select
               label="Blood Group"
               value={bloodGroup}
-              onChange={(e) => setBloodGroup(e.target.value)}
+              onChange={(e) =>
+                setBloodGroup(e.target.value)
+              }
               placeholder="Select Blood Group"
               options={[
                 { value: 'A+', label: 'A+' },
@@ -66,10 +134,14 @@ function Donors() {
               ]}
             />
 
+            {/* District */}
+
             <Select
               label="District"
               value={district}
-              onChange={(e) => setDistrict(e.target.value)}
+              onChange={(e) =>
+                setDistrict(e.target.value)
+              }
               placeholder="Select District"
               options={[
                 { value: 'Sylhet', label: 'Sylhet' },
@@ -81,81 +153,165 @@ function Donors() {
               ]}
             />
 
+            {/* Upazila */}
+
             <input
               value={upazila}
-              onChange={(e) => setUpazila(e.target.value)}
+              onChange={(e) =>
+                setUpazila(e.target.value)
+              }
               placeholder="Enter Upazila"
               className="mt-7 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-red-500"
             />
 
           </div>
 
-          <Button
-            type="button"
-            onClick={handleSearch}
-            className="mt-6 w-full"
-          >
-            Search Donors
-          </Button>
+          {/* Buttons */}
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+
+            <Button
+              type="button"
+              onClick={handleSearch}
+              className="w-full"
+            >
+              Search Donors
+            </Button>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="rounded-lg border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-100"
+            >
+              Reset
+            </button>
+
+          </div>
 
         </div>
 
+        {/* Error */}
+
+        {error && (
+          <div className="mt-6 rounded-lg bg-red-50 p-4 text-center text-red-600">
+            {error}
+          </div>
+        )}
+
         {/* Results */}
+
         <section className="mt-10">
 
           <div className="flex items-center justify-between">
+
             <h2 className="text-2xl font-bold text-slate-800">
               Available Donors
             </h2>
 
-            <p className="text-sm text-slate-500">
-              {results.length} donors available
-            </p>
+            {!loading && (
+              <p className="text-sm text-slate-500">
+                {results.length} donors available
+              </p>
+            )}
+
           </div>
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Loading */}
 
-            {results.map((donor) => (
-              <div
-                key={donor.id}
-                className="rounded-xl bg-white p-6 shadow-sm"
-              >
+          {loading && (
+            <div className="mt-10 text-center">
 
-                <div className="flex items-start justify-between">
-                  <h3 className="text-xl font-bold text-slate-800">
-                    {donor.name}
-                  </h3>
-
-                  <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
-                    {donor.bloodGroup}
-                  </span>
-                </div>
-
-                <p className="mt-4 text-slate-600">
-                  📍 {donor.district}, {donor.upazila}
-                </p>
-
-                <div className="mt-2">
-                  <StatusBadge status="available" />
-                </div>
-
-                <Button
-                  variant="secondary"
-                  type="button"
-                  className="mt-5 w-full"
-                >
-                  Contact Donor
-                </Button>
-
+              <div className="text-4xl">
+                🩸
               </div>
-            ))}
 
-          </div>
+              <p className="mt-3 text-slate-500">
+                Loading donors...
+              </p>
 
-          {results.length === 0 && (
-            <p className="mt-8 text-center text-slate-500">
-              No donors found.
-            </p>
+            </div>
+          )}
+
+          {/* Donor Cards */}
+
+          {!loading && results.length > 0 && (
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+              {results.map((donor) => (
+
+                <div
+                  key={donor._id}
+                  className="rounded-xl bg-white p-6 shadow-sm transition hover:shadow-md"
+                >
+
+                  {/* Name + Blood Group */}
+
+                  <div className="flex items-start justify-between gap-3">
+
+                    <h3 className="text-xl font-bold text-slate-800">
+                      {donor.name}
+                    </h3>
+
+                    <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
+                      {donor.bloodGroup}
+                    </span>
+
+                  </div>
+
+                  {/* Location */}
+
+                  <p className="mt-4 text-slate-600">
+                    📍 {donor.district}, {donor.upazila}
+                  </p>
+
+                  {/* Status */}
+
+                  <div className="mt-2">
+                    <StatusBadge status="available" />
+                  </div>
+
+                  {/* Contact */}
+
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    className="mt-5 w-full"
+                    onClick={() => {
+                      alert(
+                        `Donor Email: ${donor.email}`
+                      )
+                    }}
+                  >
+                    Contact Donor
+                  </Button>
+
+                </div>
+
+              ))}
+
+            </div>
+          )}
+
+          {/* No Results */}
+
+          {!loading && results.length === 0 && (
+
+            <div className="mt-8 rounded-xl bg-white p-10 text-center shadow-sm">
+
+              <div className="text-5xl">
+                🩸
+              </div>
+
+              <h3 className="mt-4 text-xl font-bold text-slate-700">
+                No Donors Found
+              </h3>
+
+              <p className="mt-2 text-slate-500">
+                Try another blood group or location.
+              </p>
+
+            </div>
+
           )}
 
         </section>

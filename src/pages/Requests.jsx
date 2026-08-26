@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import axios from 'axios'
 
 function Requests() {
   const [showForm, setShowForm] = useState(false)
@@ -6,41 +7,9 @@ function Requests() {
   const [search, setSearch] = useState('')
   const [bloodGroupFilter, setBloodGroupFilter] = useState('All')
 
-  const [requests, setRequests] = useState([
-    {
-      id: 1,
-      name: 'Rahim Ahmed',
-      bloodGroup: 'O+',
-      district: 'Sylhet',
-      upazila: 'Sylhet Sadar',
-      hospital: 'Sylhet MAG Osmani Medical College Hospital',
-      date: 'Today',
-      urgency: 'Urgent',
-      status: 'Pending',
-    },
-    {
-      id: 2,
-      name: 'Jannatul Ferdous',
-      bloodGroup: 'A+',
-      district: 'Sylhet',
-      upazila: 'Amberkhana',
-      hospital: 'Al Haramain Hospital',
-      date: 'Tomorrow',
-      urgency: 'Normal',
-      status: 'Pending',
-    },
-    {
-      id: 3,
-      name: 'Tanvir Hasan',
-      bloodGroup: 'B+',
-      district: 'Sylhet',
-      upazila: 'Zindabazar',
-      hospital: 'Ibn Sina Hospital',
-      date: '20 Aug',
-      urgency: 'Urgent',
-      status: 'Pending',
-    },
-  ])
+  const [requests, setRequests] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   const [formData, setFormData] = useState({
     name: '',
@@ -52,6 +21,36 @@ function Requests() {
     urgency: 'Normal',
   })
 
+  // ==================== GET ALL REQUESTS ====================
+
+  const fetchRequests = async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const response = await axios.get(
+        'http://localhost:5000/api/requests'
+      )
+
+      setRequests(response.data.requests || [])
+    } catch (error) {
+      console.error('Fetch requests error:', error)
+
+      setError(
+        error.response?.data?.message ||
+          'Failed to load blood requests.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchRequests()
+  }, [])
+
+  // ==================== HANDLE INPUT ====================
+
   const handleChange = (e) => {
     const { name, value } = e.target
 
@@ -61,47 +60,74 @@ function Requests() {
     }))
   }
 
-  const handleSubmit = (e) => {
+  // ==================== CREATE / UPDATE ====================
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
-    if (editingId) {
-      setRequests((prev) =>
-        prev.map((request) =>
-          request.id === editingId
-            ? {
-                ...request,
-                ...formData,
-              }
-            : request
-        )
-      )
+    try {
+      const token = localStorage.getItem('token')
 
-      alert('Blood request updated successfully!')
-    } else {
-      const newRequest = {
-        id: Date.now(),
-        ...formData,
-        status: 'Pending',
+      if (!token) {
+        alert('Please login first.')
+        return
       }
 
-      setRequests((prev) => [newRequest, ...prev])
+      if (editingId) {
+        // UPDATE
+        await axios.put(
+          `http://localhost:5000/api/requests/${editingId}`,
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
 
-      alert('Blood request created successfully!')
+        alert('Blood request updated successfully!')
+      } else {
+        // CREATE
+        await axios.post(
+          'http://localhost:5000/api/requests',
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
+
+        alert('Blood request created successfully!')
+      }
+
+      // Reset form
+      setFormData({
+        name: '',
+        bloodGroup: '',
+        district: '',
+        upazila: '',
+        hospital: '',
+        date: '',
+        urgency: 'Normal',
+      })
+
+      setEditingId(null)
+      setShowForm(false)
+
+      // Get updated data from MongoDB
+      fetchRequests()
+    } catch (error) {
+      console.error('Request error:', error)
+
+      alert(
+        error.response?.data?.message ||
+          'Something went wrong.'
+      )
     }
-
-    setFormData({
-      name: '',
-      bloodGroup: '',
-      district: '',
-      upazila: '',
-      hospital: '',
-      date: '',
-      urgency: 'Normal',
-    })
-
-    setEditingId(null)
-    setShowForm(false)
   }
+
+  // ==================== EDIT ====================
 
   const handleEdit = (request) => {
     setFormData({
@@ -114,46 +140,66 @@ function Requests() {
       urgency: request.urgency,
     })
 
-    setEditingId(request.id)
+    setEditingId(request._id)
     setShowForm(true)
   }
 
-  const handleDelete = (id) => {
+  // ==================== DELETE ====================
+
+  const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       'Are you sure you want to delete this request?'
     )
 
     if (!confirmDelete) return
 
-    setRequests((prev) =>
-      prev.filter((request) => request.id !== id)
-    )
+    try {
+      const token = localStorage.getItem('token')
 
-    alert('Request deleted successfully!')
+      if (!token) {
+        alert('Please login first.')
+        return
+      }
+
+      await axios.delete(
+        `http://localhost:5000/api/requests/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      alert('Request deleted successfully!')
+
+      fetchRequests()
+    } catch (error) {
+      console.error('Delete request error:', error)
+
+      alert(
+        error.response?.data?.message ||
+          'Failed to delete request.'
+      )
+    }
   }
 
-  const handleDonate = (request) => {
-    setRequests((prev) =>
-      prev.map((item) =>
-        item.id === request.id
-          ? {
-              ...item,
-              status: 'In-progress',
-            }
-          : item
-      )
-    )
+  // ==================== DONATE ====================
 
+  const handleDonate = (request) => {
     alert(
       `Thank you! You have offered to donate blood for ${request.name}.`
     )
   }
 
+  // ==================== SEARCH & FILTER ====================
+
   const filteredRequests = requests.filter((request) => {
+    const searchText = search.toLowerCase()
+
     const matchesSearch =
-      request.name.toLowerCase().includes(search.toLowerCase()) ||
-      request.district.toLowerCase().includes(search.toLowerCase()) ||
-      request.upazila.toLowerCase().includes(search.toLowerCase())
+      request.name?.toLowerCase().includes(searchText) ||
+      request.district?.toLowerCase().includes(searchText) ||
+      request.upazila?.toLowerCase().includes(searchText)
 
     const matchesBloodGroup =
       bloodGroupFilter === 'All' ||
@@ -161,6 +207,8 @@ function Requests() {
 
     return matchesSearch && matchesBloodGroup
   })
+
+  // ==================== RETURN ====================
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 sm:py-12">
@@ -387,7 +435,9 @@ function Requests() {
                   type="submit"
                   className="rounded-lg bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700"
                 >
-                  {editingId ? 'Update Request' : 'Create Request'}
+                  {editingId
+                    ? 'Update Request'
+                    : 'Create Request'}
                 </button>
 
               </div>
@@ -410,7 +460,9 @@ function Requests() {
 
           <select
             value={bloodGroupFilter}
-            onChange={(e) => setBloodGroupFilter(e.target.value)}
+            onChange={(e) =>
+              setBloodGroupFilter(e.target.value)
+            }
             className="rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-red-500"
           >
             <option value="All">All Blood Groups</option>
@@ -426,118 +478,138 @@ function Requests() {
 
         </div>
 
+        {/* Loading */}
+        {loading && (
+          <div className="mt-8 rounded-xl bg-white p-10 text-center shadow">
+            <p className="text-slate-600">
+              Loading blood requests...
+            </p>
+          </div>
+        )}
+
+        {/* Error */}
+        {!loading && error && (
+          <div className="mt-8 rounded-xl bg-red-50 p-6 text-center text-red-600">
+            {error}
+          </div>
+        )}
+
         {/* Request Cards */}
-        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {!loading && !error && (
+          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 
-          {filteredRequests.length > 0 ? (
-            filteredRequests.map((request) => (
+            {filteredRequests.length > 0 ? (
+              filteredRequests.map((request) => (
 
-              <div
-                key={request.id}
-                className="rounded-xl bg-white p-6 shadow-md"
-              >
+                <div
+                  key={request._id}
+                  className="rounded-xl bg-white p-6 shadow-md"
+                >
 
-                <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between">
 
-                  <h2 className="text-xl font-bold text-slate-800">
-                    {request.name}
-                  </h2>
+                    <h2 className="text-xl font-bold text-slate-800">
+                      {request.name}
+                    </h2>
 
-                  <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
-                    {request.bloodGroup}
+                    <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
+                      {request.bloodGroup}
+                    </span>
+
+                  </div>
+
+                  <div className="mt-5 space-y-3 text-slate-600">
+
+                    <p>
+                      📍 {request.district}, {request.upazila}
+                    </p>
+
+                    <p>
+                      🏥 {request.hospital}
+                    </p>
+
+                    <p>
+                      📅 Needed: {request.date}
+                    </p>
+
+                  </div>
+
+                  {/* Urgency */}
+                  <span
+                    className={`mt-5 inline-block rounded-full px-3 py-1 text-sm font-semibold ${
+                      request.urgency === 'Urgent'
+                        ? 'bg-yellow-100 text-yellow-700'
+                        : 'bg-blue-100 text-blue-700'
+                    }`}
+                  >
+                    {request.urgency}
                   </span>
 
+                  {/* Status */}
+                  <span
+                    className={`ml-2 inline-block rounded-full px-3 py-1 text-sm font-semibold ${
+                      request.status === 'Pending'
+                        ? 'bg-slate-100 text-slate-700'
+                        : 'bg-green-100 text-green-700'
+                    }`}
+                  >
+                    {request.status}
+                  </span>
+
+                  {/* Donate */}
+                  {request.status === 'Pending' && (
+                    <button
+                      onClick={() => handleDonate(request)}
+                      className="mt-5 w-full rounded-lg bg-red-600 py-3 font-semibold text-white hover:bg-red-700"
+                    >
+                      I Can Donate
+                    </button>
+                  )}
+
+                  {/* Edit / Delete */}
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+
+                    <button
+                      onClick={() => handleEdit(request)}
+                      className="rounded-lg border border-blue-500 py-2 font-semibold text-blue-600 hover:bg-blue-50"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        handleDelete(request._id)
+                      }
+                      className="rounded-lg border border-red-500 py-2 font-semibold text-red-600 hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+
+                  </div>
+
                 </div>
 
-                <div className="mt-5 space-y-3 text-slate-600">
+              ))
+            ) : (
+              <div className="col-span-full rounded-xl bg-white p-10 text-center shadow">
 
-                  <p>
-                    📍 {request.district}, {request.upazila}
-                  </p>
-
-                  <p>
-                    🏥 {request.hospital}
-                  </p>
-
-                  <p>
-                    📅 Needed: {request.date}
-                  </p>
-
+                <div className="text-5xl">
+                  🩸
                 </div>
 
-                {/* Urgency */}
-                <span
-                  className={`mt-5 inline-block rounded-full px-3 py-1 text-sm font-semibold ${
-                    request.urgency === 'Urgent'
-                      ? 'bg-yellow-100 text-yellow-700'
-                      : 'bg-blue-100 text-blue-700'
-                  }`}
-                >
-                  {request.urgency}
-                </span>
+                <h2 className="mt-4 text-xl font-bold text-slate-700">
+                  No Blood Requests Found
+                </h2>
 
-                {/* Status */}
-                <span
-                  className={`ml-2 inline-block rounded-full px-3 py-1 text-sm font-semibold ${
-                    request.status === 'Pending'
-                      ? 'bg-slate-100 text-slate-700'
-                      : 'bg-green-100 text-green-700'
-                  }`}
-                >
-                  {request.status}
-                </span>
-
-                {/* Donate */}
-                {request.status === 'Pending' && (
-                  <button
-                    onClick={() => handleDonate(request)}
-                    className="mt-5 w-full rounded-lg bg-red-600 py-3 font-semibold text-white hover:bg-red-700"
-                  >
-                    I Can Donate
-                  </button>
-                )}
-
-                {/* Edit / Delete */}
-                <div className="mt-3 grid grid-cols-2 gap-3">
-
-                  <button
-                    onClick={() => handleEdit(request)}
-                    className="rounded-lg border border-blue-500 py-2 font-semibold text-blue-600 hover:bg-blue-50"
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    onClick={() => handleDelete(request.id)}
-                    className="rounded-lg border border-red-500 py-2 font-semibold text-red-600 hover:bg-red-50"
-                  >
-                    Delete
-                  </button>
-
-                </div>
+                <p className="mt-2 text-slate-500">
+                  Try another search or create a new request.
+                </p>
 
               </div>
+            )}
 
-            ))
-          ) : (
-            <div className="col-span-full rounded-xl bg-white p-10 text-center shadow">
-
-              <div className="text-5xl">
-                🩸
-              </div>
-
-              <h2 className="mt-4 text-xl font-bold text-slate-700">
-                No Blood Requests Found
-              </h2>
-
-              <p className="mt-2 text-slate-500">
-                Try another search or blood group.
-              </p>
-
-            </div>
-          )}
-
-        </div>
+          </div>
+        )}
 
       </div>
 

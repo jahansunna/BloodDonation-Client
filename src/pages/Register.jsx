@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
 import Input from '../components/common/Input'
 import Select from '../components/common/Select'
 import Button from '../components/common/Button'
@@ -10,25 +11,57 @@ function Register() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [bloodGroup, setBloodGroup] = useState('')
-  const [location, setLocation] = useState('')
+  const [district, setDistrict] = useState('')
+  const [upazila, setUpazila] = useState('')
 
-  const handleSubmit = (e) => {
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const navigate = useNavigate()
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
+    setError('')
+
+    // Password match
     if (password !== confirmPassword) {
-      alert('Passwords do not match!')
+      setError('Passwords do not match!')
       return
     }
 
-    console.log('Registration:', {
-      name,
-      email,
-      password,
-      bloodGroup,
-      location,
-    })
+    setLoading(true)
 
-    alert('Registration successful!')
+    try {
+      const response = await axios.post(
+        'http://localhost:5000/api/auth/register',
+        {
+          name,
+          email,
+          password,
+          bloodGroup,
+          district,
+          upazila,
+          avatar: '',
+        }
+      )
+
+      console.log('Registration successful:', response.data)
+
+      alert('Registration successful!')
+
+      // Go to login page
+      navigate('/login')
+    } catch (error) {
+      console.error('Registration error:', error)
+
+      setError(
+        error.response?.data?.message ||
+          'Registration failed. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -55,6 +88,13 @@ function Register() {
 
         {/* Register Card */}
         <div className="rounded-2xl bg-white p-5 shadow-lg sm:p-8">
+
+          {/* Error */}
+          {error && (
+            <div className="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+              {error}
+            </div>
+          )}
 
           <form
             onSubmit={handleSubmit}
@@ -122,12 +162,12 @@ function Register() {
               required
             />
 
-            {/* Location */}
+            {/* District */}
             <Select
-              label="Location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Select Location"
+              label="District"
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              placeholder="Select District"
               options={[
                 { value: 'Sylhet', label: 'Sylhet' },
                 { value: 'Dhaka', label: 'Dhaka' },
@@ -139,12 +179,23 @@ function Register() {
               required
             />
 
+            {/* Upazila */}
+            <Input
+              label="Upazila"
+              type="text"
+              value={upazila}
+              onChange={(e) => setUpazila(e.target.value)}
+              placeholder="Enter your upazila"
+              required
+            />
+
             {/* Register Button */}
             <Button
               type="submit"
+              disabled={loading}
               className="w-full"
             >
-              Create Account
+              {loading ? 'Creating Account...' : 'Create Account'}
             </Button>
 
           </form>
