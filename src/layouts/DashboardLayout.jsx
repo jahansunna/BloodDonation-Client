@@ -1,9 +1,24 @@
-import { Outlet, Link } from 'react-router-dom'
+import { Outlet, Link, Navigate, useNavigate } from 'react-router-dom'
 
 function DashboardLayout() {
-  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const user = JSON.parse(localStorage.getItem('user') || 'null')
+  const navigate = useNavigate()
 
-  const role = user?.role || 'Donor'
+  // ==================== LOGIN CHECK ====================
+
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  // ==================== USER ROLE ====================
+
+  const role = user?.role
+
+  // ==================== VALID ROLE CHECK ====================
+
+  if (!['Donor', 'Volunteer', 'Admin'].includes(role)) {
+    return <Navigate to="/home" replace />
+  }
 
   // ==================== DASHBOARD PATH ====================
 
@@ -14,6 +29,42 @@ function DashboardLayout() {
         ? '/dashboard/volunteer'
         : '/dashboard/donor'
 
+  // ==================== CURRENT PATH ====================
+
+  const currentPath = window.location.pathname
+
+  // ==================== ROLE PROTECTION ====================
+
+  if (
+    currentPath === '/dashboard/admin' &&
+    role !== 'Admin'
+  ) {
+    return <Navigate to={dashboardPath} replace />
+  }
+
+  if (
+    currentPath === '/dashboard/volunteer' &&
+    role !== 'Volunteer'
+  ) {
+    return <Navigate to={dashboardPath} replace />
+  }
+
+  if (
+    currentPath === '/dashboard/donor' &&
+    role !== 'Donor'
+  ) {
+    return <Navigate to={dashboardPath} replace />
+  }
+
+  // ==================== LOGOUT ====================
+
+  const handleLogout = () => {
+    localStorage.removeItem('user')
+    localStorage.removeItem('token')
+
+    navigate('/login', { replace: true })
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
 
@@ -23,7 +74,7 @@ function DashboardLayout() {
 
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
 
-          {/* Logo */}
+          {/* ==================== LOGO ==================== */}
 
           <Link
             to={dashboardPath}
@@ -32,17 +83,33 @@ function DashboardLayout() {
             🩸 BloodCare
           </Link>
 
-          {/* User */}
+          {/* ==================== USER + LOGOUT ==================== */}
 
-          <div className="text-right">
+          <div className="flex items-center gap-4">
 
-            <p className="font-semibold text-slate-800">
-              {user?.name || 'User'}
-            </p>
+            {/* User Information */}
 
-            <p className="text-sm text-slate-500">
-              {role}
-            </p>
+            <div className="text-right">
+
+              <p className="font-semibold text-slate-800">
+                {user?.name || 'User'}
+              </p>
+
+              <p className="text-sm text-slate-500">
+                {role}
+              </p>
+
+            </div>
+
+            {/* Logout Button */}
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+            >
+              Logout
+            </button>
 
           </div>
 
@@ -72,11 +139,13 @@ function DashboardLayout() {
               to={dashboardPath}
               className="mb-2 block rounded-lg px-4 py-3 font-medium text-slate-700 transition hover:bg-red-50 hover:text-red-600"
             >
+
               {role === 'Donor' && '🩸 Donor Dashboard'}
 
               {role === 'Volunteer' && '🤝 Volunteer Dashboard'}
 
               {role === 'Admin' && '⚙️ Admin Dashboard'}
+
             </Link>
 
 
@@ -120,30 +189,37 @@ function DashboardLayout() {
 
           <div className="grid grid-cols-4">
 
-            {/* Dashboard */}
+            {/* ==================== DASHBOARD ==================== */}
 
             <Link
               to={dashboardPath}
               className="p-3 text-center text-xs font-medium text-slate-700"
             >
+
               <span className="text-lg">
+
                 {role === 'Donor' && '🩸'}
+
                 {role === 'Volunteer' && '🤝'}
+
                 {role === 'Admin' && '⚙️'}
+
               </span>
 
               <span className="mt-1 block">
                 Dashboard
               </span>
+
             </Link>
 
 
-            {/* Donors */}
+            {/* ==================== DONORS ==================== */}
 
             <Link
               to="/donors"
               className="p-3 text-center text-xs font-medium text-slate-700"
             >
+
               <span className="text-lg">
                 🔎
               </span>
@@ -151,15 +227,17 @@ function DashboardLayout() {
               <span className="mt-1 block">
                 Donors
               </span>
+
             </Link>
 
 
-            {/* Requests */}
+            {/* ==================== REQUESTS ==================== */}
 
             <Link
               to="/requests"
               className="p-3 text-center text-xs font-medium text-slate-700"
             >
+
               <span className="text-lg">
                 🩸
               </span>
@@ -167,15 +245,17 @@ function DashboardLayout() {
               <span className="mt-1 block">
                 Requests
               </span>
+
             </Link>
 
 
-            {/* Profile */}
+            {/* ==================== PROFILE ==================== */}
 
             <Link
               to="/profile"
               className="p-3 text-center text-xs font-medium text-slate-700"
             >
+
               <span className="text-lg">
                 👤
               </span>
@@ -183,6 +263,7 @@ function DashboardLayout() {
               <span className="mt-1 block">
                 Profile
               </span>
+
             </Link>
 
           </div>
