@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import Navbar from './components/common/Navbar'
 import Footer from './components/common/Footer'
-import AppRoutes from './routes/Route'
+import AppRoutes from './Routes/Route'
 
 function App() {
   const location = useLocation()
