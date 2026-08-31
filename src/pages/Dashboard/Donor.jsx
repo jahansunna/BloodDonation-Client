@@ -21,13 +21,13 @@ function Donor() {
         const token = localStorage.getItem('token')
 
         const response = await axios.get(
-          'http://localhost:5000/api/requests',
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        )
+  'https://blooddonation-server-wi65.onrender.com/api/requests',
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+)
 
         setRequests(response.data.requests || [])
       } catch (error) {

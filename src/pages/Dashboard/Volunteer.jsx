@@ -12,7 +12,7 @@ function Volunteer() {
       const token = localStorage.getItem('token')
 
       const response = await axios.get(
-        'http://localhost:5000/api/requests',
+  'https://blooddonation-server-wi65.onrender.com/api/requests',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -39,16 +39,16 @@ function Volunteer() {
       const token = localStorage.getItem('token')
 
       await axios.patch(
-        `http://localhost:5000/api/requests/${id}/status`,
-        {
-          status,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
+  `https://blooddonation-server-wi65.onrender.com/api/requests/${id}/status`,
+  {
+    status,
+  },
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+)
 
       alert('Request status updated successfully!')
 

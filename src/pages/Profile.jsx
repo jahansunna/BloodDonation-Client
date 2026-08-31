@@ -29,7 +29,7 @@ function Profile() {
         }
 
         const response = await axios.get(
-          'http://localhost:5000/api/auth/profile',
+          'https://blooddonation-server-wi65.onrender.com/api/auth/profile',
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -90,7 +90,7 @@ function Profile() {
       }
 
       const response = await axios.put(
-        'http://localhost:5000/api/auth/profile',
+        'https://blooddonation-server-wi65.onrender.com/api/auth/profile',
         {
           name: profile.name,
           bloodGroup: profile.bloodGroup,

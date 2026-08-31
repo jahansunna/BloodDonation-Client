@@ -12,7 +12,7 @@ function Admin() {
   const fetchUsers = async () => {
     try {
       const response = await fetch(
-        'http://localhost:5000/api/admin/users',
+        'https://blooddonation-server-wi65.onrender.com/api/admin/users',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -37,7 +37,7 @@ function Admin() {
   const fetchRequests = async () => {
     try {
       const response = await fetch(
-        'http://localhost:5000/api/requests'
+        'https://blooddonation-server-wi65.onrender.com/api/requests'
       )
 
       const data = await response.json()
@@ -72,7 +72,7 @@ function Admin() {
   const changeRole = async (id, role) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/users/${id}/role`,
+        `https://blooddonation-server-wi65.onrender.com/api/admin/users/${id}/role`,
         {
           method: 'PATCH',
           headers: {
@@ -103,7 +103,7 @@ function Admin() {
   const blockUser = async (id) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/users/${id}/block`,
+        `https://blooddonation-server-wi65.onrender.com/api/admin/users/${id}/block`,
         {
           method: 'PATCH',
           headers: {
@@ -130,7 +130,7 @@ function Admin() {
   const unblockUser = async (id) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/users/${id}/unblock`,
+        `https://blooddonation-server-wi65.onrender.com/api/admin/users/${id}/unblock`,
         {
           method: 'PATCH',
           headers: {

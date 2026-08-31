@@ -28,9 +28,9 @@ function Requests() {
       setLoading(true)
       setError('')
 
-      const response = await axios.get(
-        'http://localhost:5000/api/requests'
-      )
+     const response = await axios.get(
+  'https://blooddonation-server-wi65.onrender.com/api/requests'
+)
 
       setRequests(response.data.requests || [])
     } catch (error) {
@@ -76,27 +76,27 @@ function Requests() {
       if (editingId) {
         // UPDATE
         await axios.put(
-          `http://localhost:5000/api/requests/${editingId}`,
-          formData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        )
+  `https://blooddonation-server-wi65.onrender.com/api/requests/${editingId}`,
+  formData,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+)
 
         alert('Blood request updated successfully!')
       } else {
         // CREATE
         await axios.post(
-          'http://localhost:5000/api/requests',
-          formData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        )
+  'https://blooddonation-server-wi65.onrender.com/api/requests',
+  formData,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+)
 
         alert('Blood request created successfully!')
       }
@@ -162,13 +162,13 @@ function Requests() {
       }
 
       await axios.delete(
-        `http://localhost:5000/api/requests/${id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
+  `https://blooddonation-server-wi65.onrender.com/api/requests/${id}`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+)
 
       alert('Request deleted successfully!')
 

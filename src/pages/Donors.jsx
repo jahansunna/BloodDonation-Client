@@ -24,7 +24,7 @@ function Donors() {
         setError('')
 
         const response = await axios.get(
-          'http://localhost:5000/api/donors'
+          'https://blooddonation-server-wi65.onrender.com/api/donors',
         )
 
         setDonors(response.data.donors)
@@ -52,7 +52,7 @@ function Donors() {
       setError('')
 
       const response = await axios.get(
-        'http://localhost:5000/api/donors',
+        'https://blooddonation-server-wi65.onrender.com/api/donors',
         {
           params: {
             bloodGroup,
