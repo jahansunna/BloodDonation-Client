@@ -27,7 +27,7 @@ function Donors() {
         setError('')
 
         const response = await axios.get(
-          'http://localhost:5000/api/donors'
+          'https://blooddonation-server-wi65.onrender.com/api/donors'
         )
 
         setDonors(response.data.donors)
@@ -55,7 +55,7 @@ function Donors() {
       setError('')
 
       const response = await axios.get(
-        'http://localhost:5000/api/donors',
+        'https://blooddonation-server-wi65.onrender.com/api/donors',
         {
           params: {
             bloodGroup,
@@ -135,7 +135,6 @@ function Donors() {
         {/* Header */}
 
         <div className="text-center">
-
           <h1 className="text-3xl font-bold text-red-600 sm:text-4xl">
             Find Blood Donors 🩸
           </h1>
@@ -143,7 +142,6 @@ function Donors() {
           <p className="mx-auto mt-3 max-w-2xl text-slate-600">
             Search for blood donors by blood group and location.
           </p>
-
         </div>
 
         {/* Search */}
@@ -161,9 +159,7 @@ function Donors() {
             <Select
               label="Blood Group"
               value={bloodGroup}
-              onChange={(e) =>
-                setBloodGroup(e.target.value)
-              }
+              onChange={(e) => setBloodGroup(e.target.value)}
               placeholder="Select Blood Group"
               options={[
                 { value: 'A+', label: 'A+' },
@@ -182,9 +178,7 @@ function Donors() {
             <Select
               label="District"
               value={district}
-              onChange={(e) =>
-                setDistrict(e.target.value)
-              }
+              onChange={(e) => setDistrict(e.target.value)}
               placeholder="Select District"
               options={[
                 { value: 'Sylhet', label: 'Sylhet' },
@@ -200,9 +194,7 @@ function Donors() {
 
             <input
               value={upazila}
-              onChange={(e) =>
-                setUpazila(e.target.value)
-              }
+              onChange={(e) => setUpazila(e.target.value)}
               placeholder="Enter Upazila"
               className="mt-7 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-red-500"
             />
@@ -275,15 +267,11 @@ function Donors() {
 
           {loading && (
             <div className="mt-10 text-center">
-
-              <div className="text-4xl">
-                🩸
-              </div>
+              <div className="text-4xl">🩸</div>
 
               <p className="mt-3 text-slate-500">
                 Loading donors...
               </p>
-
             </div>
           )}
 
@@ -293,7 +281,6 @@ function Donors() {
             <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
               {results.map((donor) => (
-
                 <div
                   key={donor._id}
                   className="rounded-xl bg-white p-6 shadow-sm transition hover:shadow-md"
@@ -302,7 +289,6 @@ function Donors() {
                   {/* Name + Blood Group */}
 
                   <div className="flex items-start justify-between gap-3">
-
                     <h3 className="text-xl font-bold text-slate-800">
                       {donor.name}
                     </h3>
@@ -310,7 +296,6 @@ function Donors() {
                     <span className="rounded-full bg-red-100 px-3 py-1 font-bold text-red-600">
                       {donor.bloodGroup}
                     </span>
-
                   </div>
 
                   {/* Location */}
@@ -332,16 +317,13 @@ function Donors() {
                     type="button"
                     className="mt-5 w-full"
                     onClick={() => {
-                      alert(
-                        `Donor Email: ${donor.email}`
-                      )
+                      alert(`Donor Email: ${donor.email}`)
                     }}
                   >
                     Contact Donor
                   </Button>
 
                 </div>
-
               ))}
 
             </div>
@@ -349,13 +331,9 @@ function Donors() {
 
           {/* No Results */}
 
-          {!loading && results.length === 0 && (
-
+          {!loading && !error && results.length === 0 && (
             <div className="mt-8 rounded-xl bg-white p-10 text-center shadow-sm">
-
-              <div className="text-5xl">
-                🩸
-              </div>
+              <div className="text-5xl">🩸</div>
 
               <h3 className="mt-4 text-xl font-bold text-slate-700">
                 No Donors Found
@@ -364,9 +342,7 @@ function Donors() {
               <p className="mt-2 text-slate-500">
                 Try another blood group or location.
               </p>
-
             </div>
-
           )}
 
         </section>
