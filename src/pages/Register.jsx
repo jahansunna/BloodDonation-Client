@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -13,6 +14,7 @@ function Register() {
   const [bloodGroup, setBloodGroup] = useState('')
   const [district, setDistrict] = useState('')
   const [upazila, setUpazila] = useState('')
+  const [role, setRole] = useState('Donor')
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -33,15 +35,16 @@ function Register() {
     setLoading(true)
 
     try {
-     const response = await axios.post(
-  'https://blooddonation-server-wi65.onrender.com/api/auth/register',
-  {
+      const response = await axios.post(
+        'https://blooddonation-server-wi65.onrender.com/api/auth/register',
+        {
           name,
           email,
           password,
           bloodGroup,
           district,
           upazila,
+          role,
           avatar: '',
         }
       )
@@ -141,6 +144,18 @@ function Register() {
               placeholder="Confirm your password"
               required
               minLength={6}
+            />
+
+            {/* Account Type */}
+            <Select
+              label="Account Type"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              options={[
+                { value: 'Donor', label: 'Donor' },
+                { value: 'Recipient', label: 'Recipient' },
+              ]}
+              required
             />
 
             {/* Blood Group */}

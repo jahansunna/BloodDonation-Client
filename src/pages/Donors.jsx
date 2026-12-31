@@ -1,8 +1,11 @@
+
 import { useEffect, useState } from 'react'
 import Select from '../components/common/Select'
 import Button from '../components/common/Button'
 import StatusBadge from '../components/common/StatusBadge'
 import axios from 'axios'
+import { jsPDF } from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 function Donors() {
   const [bloodGroup, setBloodGroup] = useState('')
@@ -24,7 +27,7 @@ function Donors() {
         setError('')
 
         const response = await axios.get(
-          'https://blooddonation-server-wi65.onrender.com/api/donors',
+          'http://localhost:5000/api/donors'
         )
 
         setDonors(response.data.donors)
@@ -52,7 +55,7 @@ function Donors() {
       setError('')
 
       const response = await axios.get(
-        'https://blooddonation-server-wi65.onrender.com/api/donors',
+        'http://localhost:5000/api/donors',
         {
           params: {
             bloodGroup,
@@ -73,6 +76,46 @@ function Donors() {
     } finally {
       setLoading(false)
     }
+  }
+
+  // ==================== DOWNLOAD PDF ====================
+
+  const handleExportPDF = () => {
+    if (results.length === 0) {
+      alert('No donor data available to download.')
+      return
+    }
+
+    const doc = new jsPDF()
+
+    doc.setFontSize(18)
+    doc.text('BloodCare - Donor Search Results', 14, 20)
+
+    doc.setFontSize(11)
+    doc.text('Total Donors: ' + results.length, 14, 30)
+    doc.text('Date: ' + new Date().toLocaleDateString(), 14, 37)
+
+    autoTable(doc, {
+      startY: 45,
+      head: [['No.', 'Donor Name', 'Blood Group', 'District', 'Upazila']],
+      body: results.map((donor, index) => [
+        index + 1,
+        donor.name || 'N/A',
+        donor.bloodGroup || 'N/A',
+        donor.district || 'N/A',
+        donor.upazila || 'N/A',
+      ]),
+      theme: 'grid',
+      styles: {
+        fontSize: 10,
+        cellPadding: 3,
+      },
+      headStyles: {
+        fillColor: [220, 38, 38],
+      },
+    })
+
+    doc.save('BloodCare_Donor_Search_Results.pdf')
   }
 
   // ==================== RESET ====================
@@ -202,17 +245,29 @@ function Donors() {
 
         <section className="mt-10">
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
             <h2 className="text-2xl font-bold text-slate-800">
               Available Donors
             </h2>
 
-            {!loading && (
-              <p className="text-sm text-slate-500">
-                {results.length} donors available
-              </p>
-            )}
+            <div className="flex items-center gap-3">
+
+              {!loading && (
+                <p className="text-sm text-slate-500">
+                  {results.length} donors available
+                </p>
+              )}
+
+              <Button
+                type="button"
+                onClick={handleExportPDF}
+                disabled={loading || results.length === 0}
+              >
+                Download PDF
+              </Button>
+
+            </div>
 
           </div>
 

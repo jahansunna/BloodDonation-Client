@@ -1,4 +1,18 @@
+
 import { useEffect, useState } from 'react'
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from 'recharts'
 
 function Admin() {
   const [users, setUsers] = useState([])
@@ -162,6 +176,46 @@ function Admin() {
 
   const totalRequests = requests.length
 
+  // ==================== ANALYTICS DATA ====================
+
+  const bloodGroupData = [
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'AB+',
+    'AB-',
+    'O+',
+    'O-',
+  ].map((group) => ({
+    name: group,
+    donors: users.filter(
+      (user) =>
+        user.role === 'Donor' &&
+        user.bloodGroup === group
+    ).length,
+  }))
+
+  const requestStatusData = [
+    'Pending',
+    'In-progress',
+    'Completed',
+    'Canceled',
+  ].map((status) => ({
+    name: status,
+    value: requests.filter(
+      (request) =>
+        request.status?.toLowerCase() === status.toLowerCase()
+    ).length,
+  }))
+
+  const COLORS = [
+    '#E11D48',
+    '#F59E0B',
+    '#16A34A',
+    '#64748B',
+  ]
+
   // ==================== LOADING ====================
 
   if (loading) {
@@ -237,6 +291,122 @@ function Admin() {
             <p className="mt-2 text-slate-600">
               Blood Requests
             </p>
+
+          </div>
+
+        </div>
+
+
+        {/* ==================== ANALYTICS DASHBOARD ==================== */}
+
+        <div className="mt-10">
+
+          <h2 className="mb-6 text-2xl font-bold text-slate-800">
+            Analytics Dashboard
+          </h2>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+
+            {/* Blood Group Bar Chart */}
+
+            <div className="rounded-xl bg-white p-6 shadow">
+
+              <h3 className="mb-5 text-lg font-bold text-slate-800">
+                Donors by Blood Group
+              </h3>
+
+              <div className="h-80 w-full">
+
+                <ResponsiveContainer width="100%" height="100%">
+
+                  <BarChart data={bloodGroupData}>
+
+                    <CartesianGrid strokeDasharray="3 3" />
+
+                    <XAxis dataKey="name" />
+
+                    <YAxis allowDecimals={false} />
+
+                    <Tooltip />
+
+                    <Legend />
+
+                    <Bar
+                      dataKey="donors"
+                      name="Total Donors"
+                      fill="#E11D48"
+                      radius={[6, 6, 0, 0]}
+                    />
+
+                  </BarChart>
+
+                </ResponsiveContainer>
+
+              </div>
+
+            </div>
+
+
+            {/* Blood Request Pie Chart */}
+
+            <div className="rounded-xl bg-white p-6 shadow">
+
+              <h3 className="mb-5 text-lg font-bold text-slate-800">
+                Blood Requests by Status
+              </h3>
+
+              <div className="h-80 w-full">
+
+                <ResponsiveContainer width="100%" height="100%">
+
+                  <PieChart>
+
+                    <Pie
+                      data={requestStatusData.filter(
+                        (item) => item.value > 0
+                      )}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={100}
+                      label
+                    >
+
+                      {requestStatusData
+                        .filter((item) => item.value > 0)
+                        .map((entry, index) => (
+
+                          <Cell
+                            key={entry.name}
+                            fill={COLORS[index]}
+                          />
+
+                        ))}
+
+                    </Pie>
+
+                    <Tooltip />
+
+                    <Legend />
+
+                  </PieChart>
+
+                </ResponsiveContainer>
+
+              </div>
+
+              {requestStatusData.every(
+                (item) => item.value === 0
+              ) && (
+
+                <p className="text-center text-sm text-slate-500">
+                  No blood request data available.
+                </p>
+
+              )}
+
+            </div>
 
           </div>
 
@@ -342,6 +512,10 @@ function Admin() {
 
                         <option value="Donor">
                           Donor
+                        </option>
+
+                        <option value="Recipient">
+                          Recipient
                         </option>
 
                         <option value="Volunteer">

@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -19,14 +20,13 @@ function Login() {
     setError('')
 
     try {
-  const response = await axios.post(
-    'https://blooddonation-server-wi65.onrender.com/api/auth/login',
-    {
-      email,
-      password,
-    }
-  )
-      
+      const response = await axios.post(
+        'https://blooddonation-server-wi65.onrender.com/api/auth/login',
+        {
+          email,
+          password,
+        }
+      )
 
       const { token, user } = response.data
 
@@ -46,7 +46,7 @@ function Login() {
 
       setError(
         error.response?.data?.message ||
-          'Login failed. Please try again.'
+        'Login failed. Please try again.'
       )
     } finally {
       setLoading(false)
@@ -148,12 +148,12 @@ function Login() {
                 Remember me
               </label>
 
-              <button
-                type="button"
+              <Link
+                to="/forgot-password"
                 className="text-left font-semibold text-red-600 hover:text-red-700 sm:text-right"
               >
                 Forgot Password?
-              </button>
+              </Link>
 
             </div>
 

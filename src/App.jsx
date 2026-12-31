@@ -1,3 +1,4 @@
+
 import { useLocation } from 'react-router-dom'
 import Navbar from './components/common/Navbar'
 import Footer from './components/common/Footer'
@@ -6,10 +7,12 @@ import AppRoutes from './Routes/Route'
 function App() {
   const location = useLocation()
 
-  // Login/Register page
+  // Login/Register/Forgot/Reset Password pages
   const hideAuthLayout =
     location.pathname === '/login' ||
-    location.pathname === '/register'
+    location.pathname === '/register' ||
+    location.pathname === '/forgot-password' ||
+    location.pathname.startsWith('/reset-password/')
 
   // Dashboard page
   const isDashboard =

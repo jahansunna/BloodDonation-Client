@@ -1,5 +1,8 @@
+
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { jsPDF } from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 function Requests() {
   const [showForm, setShowForm] = useState(false)
@@ -28,9 +31,9 @@ function Requests() {
       setLoading(true)
       setError('')
 
-     const response = await axios.get(
-  'https://blooddonation-server-wi65.onrender.com/api/requests'
-)
+      const response = await axios.get(
+        'https://blooddonation-server-wi65.onrender.com/api/requests'
+      )
 
       setRequests(response.data.requests || [])
     } catch (error) {
@@ -76,27 +79,27 @@ function Requests() {
       if (editingId) {
         // UPDATE
         await axios.put(
-  `https://blooddonation-server-wi65.onrender.com/api/requests/${editingId}`,
-  formData,
-  {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  }
-)
+          `https://blooddonation-server-wi65.onrender.com/api/requests/${editingId}`,
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
 
         alert('Blood request updated successfully!')
       } else {
         // CREATE
         await axios.post(
-  'https://blooddonation-server-wi65.onrender.com/api/requests',
-  formData,
-  {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  }
-)
+          'https://blooddonation-server-wi65.onrender.com/api/requests',
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
 
         alert('Blood request created successfully!')
       }
@@ -162,13 +165,13 @@ function Requests() {
       }
 
       await axios.delete(
-  `https://blooddonation-server-wi65.onrender.com/api/requests/${id}`,
-  {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  }
-)
+        `https://blooddonation-server-wi65.onrender.com/api/requests/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
 
       alert('Request deleted successfully!')
 
@@ -181,6 +184,60 @@ function Requests() {
           'Failed to delete request.'
       )
     }
+  }
+
+  // ==================== DOWNLOAD REQUEST PDF ====================
+
+  const downloadRequestPDF = () => {
+    if (requests.length === 0) {
+      alert('No blood requests available to download.')
+      return
+    }
+
+    const doc = new jsPDF()
+
+    doc.setFontSize(18)
+    doc.text('Blood Request Records', 14, 20)
+
+    doc.setFontSize(10)
+    doc.text(`Total Requests: ${requests.length}`, 14, 28)
+
+    autoTable(doc, {
+      startY: 35,
+
+      head: [[
+        'Name',
+        'Blood Group',
+        'District',
+        'Upazila',
+        'Hospital',
+        'Date',
+        'Urgency',
+        'Status',
+      ]],
+
+      body: requests.map((request) => [
+        request.name || 'N/A',
+        request.bloodGroup || 'N/A',
+        request.district || 'N/A',
+        request.upazila || 'N/A',
+        request.hospital || 'N/A',
+        request.date || 'N/A',
+        request.urgency || 'N/A',
+        request.status || 'N/A',
+      ]),
+
+      styles: {
+        fontSize: 7,
+        cellPadding: 2,
+      },
+
+      headStyles: {
+        fillColor: [225, 29, 72],
+      },
+    })
+
+    doc.save('Blood_Request_Records.pdf')
   }
 
   // ==================== DONATE ====================
@@ -233,8 +290,15 @@ function Requests() {
 
         </div>
 
-        {/* Create Request Button */}
-        <div className="mt-10 flex justify-end">
+        {/* Create Request & Download PDF Buttons */}
+        <div className="mt-10 flex flex-wrap justify-end gap-3">
+
+          <button
+            onClick={downloadRequestPDF}
+            className="rounded-lg bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700"
+          >
+            Download PDF
+          </button>
 
           <button
             onClick={() => {
