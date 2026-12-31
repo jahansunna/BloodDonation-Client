@@ -1,3 +1,6 @@
+
+import { Link } from 'react-router-dom'
+
 function Home() {
   return (
     <main className="min-h-screen bg-slate-50">
@@ -30,19 +33,19 @@ function Home() {
               {/* Buttons */}
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
 
-                <a
-                  href="/donors"
+                <Link
+                  to="/donors"
                   className="w-full rounded-lg bg-red-600 px-6 py-3 text-center font-semibold text-white shadow transition hover:bg-red-700 sm:w-auto"
                 >
                   Find Blood Donors
-                </a>
+                </Link>
 
-                <a
-                  href="/requests"
+                <Link
+                  to="/requests"
                   className="w-full rounded-lg border border-red-600 bg-white px-6 py-3 text-center font-semibold text-red-600 transition hover:bg-red-50 sm:w-auto"
                 >
                   Blood Requests
-                </a>
+                </Link>
 
               </div>
 
@@ -65,12 +68,12 @@ function Home() {
                   Your donation can make a difference in someone's life.
                 </p>
 
-                <a
-                  href="/login"
+                <Link
+                  to="/login"
                   className="mt-6 inline-block w-full rounded-lg bg-white px-6 py-3 font-semibold text-red-600 transition hover:bg-red-50 sm:w-auto"
                 >
                   Get Started
-                </a>
+                </Link>
 
               </div>
 
